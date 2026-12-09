@@ -1,0 +1,55 @@
+{
+  "fills": [
+    {
+      "name": "Silicon \u2014 out",
+      "shape": "ImportedRegion",
+      "region": {},
+      "material_key": "Si",
+      "rotation": {
+        "mode": "none"
+      },
+      "alloy_x": null,
+      "seed": 12345,
+      "enabled": true,
+      "carve": false
+    },
+    {
+      "name": "Silicon-Germanium (alloy) \u2014 in",
+      "shape": "ImportedRegion",
+      "region": {},
+      "material_key": "SiGe",
+      "rotation": {
+        "mode": "none"
+      },
+      "alloy_x": 0.3,
+      "seed": 12345,
+      "enabled": true,
+      "carve": false
+    }
+  ],
+  "options": {
+    "boundary": "p p p",
+    "auto_box": true,
+    "margin": 0.0,
+    "delete_overlap": true,
+    "overlap_cutoff": 1.2,
+    "dump_file": "sample.xyz",
+    "seed_base": 12345
+  },
+  "md": {
+    "enable": true,
+    "backend": "mace",
+    "potential": "SiGe_Tersoff",
+    "mace_model": "medium",
+    "mace_fmax": 0.05,
+    "workflow": "thermalize",
+    "temperature": 300.0,
+    "peak_T": 6000.0,
+    "timestep": 0.0,
+    "ensemble": "nvt",
+    "n_equil": 20000,
+    "n_snapshots": 10,
+    "interval": 500,
+    "seed": 90210
+  }
+}
