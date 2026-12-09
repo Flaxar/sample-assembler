@@ -209,7 +209,7 @@ def _inside(region, point, bounds=None):
     raise TypeError(f"Unsupported region type: {type(region).__name__}")
 
 
-def _lattice_points(fill, box, rng, lattice_scale=None):
+def _lattice_points(fill, box, rng, lattice_scale=None, progress=None):
     mat = MATERIALS[fill.material_key]
     scale = _material_lattice_scale(fill) if lattice_scale is None else lattice_scale
     vectors = _cell_vectors(mat, fill, scale)
@@ -227,6 +227,9 @@ def _lattice_points(fill, box, rng, lattice_scale=None):
     origin = np.zeros(3)
     positions, symbols = [], []
     bounds = fill.aabb()
+    total_cells = math.prod(high[axis] - low[axis] + 1 for axis in range(3))
+    progress_interval = max(1, total_cells // 100)
+    completed_cells = 0
     for i in range(low[0], high[0] + 1):
         for j in range(low[1], high[1] + 1):
             for k in range(low[2], high[2] + 1):
@@ -236,6 +239,10 @@ def _lattice_points(fill, box, rng, lattice_scale=None):
                     if _inside(fill.region, point, bounds):
                         positions.append(point)
                         symbols.append(element)
+                completed_cells += 1
+                if progress and (completed_cells % progress_interval == 0
+                                 or completed_cells == total_cells):
+                    progress(completed_cells / total_cells)
     if mat.alloy is not None and fill.alloy_x:
         host, guest = mat.alloy.host, mat.alloy.guest
         for index, symbol in enumerate(symbols):
@@ -324,8 +331,15 @@ def build_atoms(fills, options, progress=None):
             fill, lattice_scales.get(id(fill)))))
         rng = np.random.default_rng(options.seed_base + index + 1)
         if mat.kind == "crystal":
+            progress_start = 5 + int(75 * index / max(len(enabled), 1))
+            progress_end = 5 + int(75 * (index + 1) / max(len(enabled), 1))
             new_positions, new_symbols = _lattice_points(
-                fill, box, rng, lattice_scales.get(id(fill)))
+                fill, box, rng, lattice_scales.get(id(fill)),
+                progress=lambda fraction: progress(
+                    progress_start + int((progress_end - progress_start) * fraction),
+                    f"Filling {fill.name} with atoms...",
+                ),
+            )
         else:
             new_positions, new_symbols = _random_points(fill, box, rng, warnings, options)
         if fill.carve and positions:

@@ -328,7 +328,6 @@ class MainWindow(QMainWindow):
         self.export_progress.setRange(0, 100)
         self.export_progress.setValue(0)
         self.export_progress.setFormat("Ready")
-        info_layout.addWidget(self.export_progress)
         self.console_view = QPlainTextEdit(); self.console_view.setReadOnly(True)
         self.console_view.setFont(QFont("Consolas", 9))
         self.console_view.setMaximumBlockCount(50000)   # bound memory on long runs
@@ -337,6 +336,7 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(info_page, "Info & Log")
         self.tabs.addTab(self.console_view, "LAMMPS Console")
         right.addWidget(self.tabs)
+        right.addWidget(self.export_progress)
         right.setSizes([520, 320])
         self.main_splitter.addWidget(right)
 
