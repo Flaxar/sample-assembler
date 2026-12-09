@@ -18,7 +18,9 @@ python sample_assembler.py
 
 Dependencies: `numpy`, `matplotlib`, `PyQt5`, `build123d`, and `ase`. STEP files
 can be imported from panel 1 with **Import .step**; imported component names are
-then available in the component selector below the button.
+then available in the component selector below the button. The selector chooses
+which component to add as a region, while **Rotate whole object** rotates every
+imported component together and preserves their relative positions.
 
 ## Workflow
 

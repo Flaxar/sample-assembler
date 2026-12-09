@@ -13,7 +13,7 @@ import numpy as np
 import matplotlib.colors as mcolors
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
-from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+from mpl_toolkits.mplot3d.art3d import Line3DCollection
 
 from geometry import Box, Sphere, Hemisphere, Cylinder, Cone
 from materials import MATERIALS
@@ -109,25 +109,19 @@ class PreviewCanvas(FigureCanvas):
         self.draw()
 
     def _draw_cad_shape(self, shape, selected=False):
-        """Draw a build123d solid from its triangulated faces."""
-        vertices = []
-        triangles = []
-        for face in shape.faces():
-            face_vertices, face_triangles = face.tessellate(0.5, 0.5)
-            offset = len(vertices)
-            vertices.extend((v.X, v.Y, v.Z) for v in face_vertices)
-            triangles.extend(
-                [(vertices[offset + a], vertices[offset + b], vertices[offset + c])
-                 for a, b, c in face_triangles]
-            )
-        if not triangles:
+        """Draw only the solid's boundary edges, without tessellated face lines."""
+        segments = [
+            [(point.X, point.Y, point.Z) for point in edge.positions(deflection=0.5)]
+            for edge in shape.edges()
+        ]
+        segments = [segment for segment in segments if len(segment) >= 2]
+        if not segments:
             return
         color = theme.color("accent_soft") if selected else theme.color("info")
-        collection = Poly3DCollection(
-            triangles,
-            facecolors=mcolors.to_rgba(color, 0.42 if selected else 0.16),
-            edgecolors=color,
-            linewidths=1.4 if selected else 0.45,
+        collection = Line3DCollection(
+            segments,
+            colors=color,
+            linewidths=1.4 if selected else 0.8,
         )
         self.ax.add_collection3d(collection)
 
